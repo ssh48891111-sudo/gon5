@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BJJ 100 Tech Mastery - 주짓수 동아리</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .gradient-text { background: linear-gradient(to right, #3b82f6, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        const techniques = [
+            // Submissions (1-30)
+            { id: 1, name: 'Armbar (암바)', category: 'Submission', description: '가장 고전적인 팔꿈치 관절 꺾기 기술입니다.', difficulty: 'Beginner', combination: '트라이앵글 초크, 오모플라타' },
+            { id: 2, name: 'Triangle Choke (트라이앵글 초크)', category: 'Submission', description: '다리로 상대의 목과 팔을 조이는 핵심 기술입니다.', difficulty: 'Beginner', combination: '암바, 오모플라타, 기무라' },
+            { id: 6, name: 'Rear Naked Choke (리어 네이키드 초크)', category: 'Submission', description: '백 포지션에서 구사하는 가장 강력한 초크입니다.', difficulty: 'Beginner', combination: '바디 트라이앵글 잠금, 보우 앤 애로우' },
+            { id: 10, name: 'Kimura (기무라)', category: 'Submission', description: '어깨 관절을 꺾는 강력한 피겨 포 그립 기술입니다.', difficulty: 'Intermediate', combination: '기무라 트랩(백테이크), 타리코플라타, 힙 범프 스윗' },
+            { id: 13, name: 'Americana (아메리카나)', category: 'Submission', description: '사이드나 마운트에서 상대 팔을 ㄴ자로 꺾습니다.', difficulty: 'Beginner', combination: '스트레이트 암바, 암 트라이앵글' },
+            { id: 14, name: 'Guillotine Choke (길로틴 초크)', category: 'Submission', description: '상대의 목을 겨드랑이에 끼워 조이는 기술입니다.', difficulty: 'Beginner', combination: '아나콘다 초크, 다스 초크, 고고플라타' },
+            { id: 15, name: 'Omoplata (오모플라타)', category: 'Submission', description: '다리로 상대 팔을 감아 어깨를 꺾습니다.', difficulty: 'Intermediate', combination: '트라이앵글 초크, 오모플라타 스윕, 토 홀드' },
+            { id: 16, name: 'Bow and Arrow Choke (보우 앤 애로우)', category: 'Submission', description: '라펠을 이용해 활을 쏘듯 조이는 초크입니다.', difficulty: 'Intermediate', combination: '크루시픽스 전환, 암바' },
+            { id: 17, name: 'D\'Arce Choke (다스 초크)', category: 'Submission', description: '상대 겨드랑이 밑으로 파고들어 목과 팔을 조입니다.', difficulty: 'Advanced', combination: '아나콘다 초크, 닌자 초크' },
+            { id: 18, name: 'Straight Ankle Lock (앵클 락)', category: 'Submission', description: '아킬레스건을 압박하는 기본 하체관절기입니다.', difficulty: 'Intermediate', combination: '힐 훅, 아오키 락' },
+            { id: 19, name: 'Heel Hook (힐 훅)', category: 'Submission', description: '뒤꿈치를 비틀어 무릎 인대를 공격합니다.', difficulty: 'Advanced', combination: '토 홀드, 아웃사이드 힐 훅' },
+            { id: 20, name: 'Cross Collar Choke (크로스 칼라 초크)', category: 'Submission', description: '양 깃을 교차로 잡아 목을 조릅니다.', difficulty: 'Beginner', combination: '암바, 깃 이용 스윕' },
+            { id: 21, name: 'Ezekiel Choke (에제키엘 초크)', category: 'Submission', description: '자신의 소매를 이용해 목을 조릅니다.', difficulty: 'Intermediate', combination: '암 트라이앵글, 마운트 컨트롤' },
+            { id: 43, name: 'Calf Slicer (카프 슬라이서)', category: 'Submission', description: '오금에 정강이를 끼워 종아리를 압박합니다.', difficulty: 'Advanced', combination: '트럭 포지션, 백테이크, 트위스터' },
+            { id: 44, name: 'Buggy Choke (버기 초크)', category: 'Submission', description: '사이드 아래에서 다리를 걸어 조이는 사파 기술입니다.', difficulty: 'Advanced', combination: '가드 리커버리, 트라이앵글' },
+            { id: 58, name: 'Gogoplata (고고플라타)', category: 'Submission', description: '정강이로 목을 누르며 조이는 기술입니다.', difficulty: 'Advanced', combination: '오모플라타, 로코플라타' },
+            { id: 59, name: 'Estima Lock (에스티마 락)', category: 'Submission', description: '상대 발등을 복부에 대고 비틀어 꺾습니다.', difficulty: 'Advanced', combination: '토 홀드, 스윕 연계' },
+            { id: 60, name: 'Kneebar (니바)', category: 'Submission', description: '무릎 관절을 반대로 꺾는 하체의 암바입니다.', difficulty: 'Intermediate', combination: '토 홀드, 힐 훅' },
+            { id: 61, name: 'Toe Hold (토 홀드)', category: 'Submission', description: '발가락 쪽을 잡고 비틀어 발목을 공격합니다.', difficulty: 'Intermediate', combination: '니바, 힐 훅' },
+            { id: 62, name: 'Twister (트위스터)', category: 'Submission', description: '척추를 반대 방향으로 비틀어 꺾는 기술입니다.', difficulty: 'Advanced', combination: '트럭 포지션, 카프 슬라이서' },
+            { id: 70, name: 'Anaconda Choke (아나콘다 초크)', category: 'Submission', description: '앞 목을 잡고 굴러서 팔과 목을 함께 조입니다.', difficulty: 'Advanced', combination: '다스 초크, 길로틴' },
+            { id: 71, name: 'Tarikoplata (타리코플라타)', category: 'Submission', description: '다리를 이용해 어깨를 꺾는 기무라 변형입니다.', difficulty: 'Advanced', combination: '기무라, 암바' },
+            { id: 77, name: 'Wrist Lock (손목 꺾기)', category: 'Submission', description: '상대의 손목을 갑작스럽게 꺾어 제압합니다.', difficulty: 'Intermediate', combination: '암바, 기무라, 트라이앵글' },
+            { id: 78, name: 'Paper Cutter Choke (페이퍼 커터)', category: 'Submission', description: '사이드에서 팔꿈치를 교차해 라펠로 조입니다.', difficulty: 'Intermediate', combination: '노스사우스 초크, 암바' },
+            { id: 79, name: 'North South Choke (노스 사우스 초크)', category: 'Submission', description: '남북 포지션에서 어깨로 상대 목을 조릅니다.', difficulty: 'Advanced', combination: '길로틴, 기무라' },
+            { id: 80, name: 'Von Flue Choke (본 플루 초크)', category: 'Submission', description: '상대가 길로틴을 잡고 있을 때 어깨로 압박해 역습합니다.', difficulty: 'Intermediate', combination: '사이드 컨트롤 유지' },
+            { id: 81, name: 'Peruvian Necktie (페루비안 넥타이)', category: 'Submission', description: '프론트 헤드락에서 다리를 머리 위로 올려 조입니다.', difficulty: 'Advanced', combination: '아나콘다, 다스 초크' },
+            { id: 82, name: 'Japanese Necktie (재패니즈 넥타이)', category: 'Submission', description: '다스 초크 시도가 막혔을 때 다리를 걸어 조입니다.', difficulty: 'Advanced', combination: '다스 초크' },
+            { id: 83, name: 'Baseball Bat Choke (베이스볼 배트)', category: 'Submission', description: '야구 방망이를 잡듯 양 깃을 잡고 조입니다.', difficulty: 'Intermediate', combination: '니온밸리, 가드 패스 허용 후 역습' },
+            { id: 101, name: 'Belly Down Armbar (벨리 다운 암바)', category: 'Submission', description: '배를 바닥으로 향하게 하여 체중을 실어 암바를 겁니다.', difficulty: 'Intermediate', combination: '암바, 트라이앵글' },
+            { id: 104, name: 'Baratoplata (바라토플라타)', category: 'Submission', description: '팔을 다리 사이에 끼워 어깨를 꺾는 강력한 서브미션입니다.', difficulty: 'Advanced', combination: '트라이앵글, 오모플라타' },
+            { id: 105, name: 'Mir Lock (미르 락)', category: 'Submission', description: '겨드랑이를 파고 상대를 압박하며 어깨와 팔꿈치를 동시에 공격합니다.', difficulty: 'Intermediate', combination: '사이드 컨트롤, 암바' },
+            { id: 106, name: 'Canto Choke (칸토 초크)', category: 'Submission', description: '사이드나 가드에서 다리를 머리 위로 올려 한 손으로 깃을 잡아 조입니다.', difficulty: 'Intermediate', combination: '크로스 칼라 초크, 가드 리커버리' },
+            { id: 112, name: 'Aoki Lock (아오키 락)', category: 'Submission', description: '발목을 겨드랑이에 깊게 끼워 비트는 강력한 앵클락 변형입니다.', difficulty: 'Advanced', combination: '힐 훅, 50/50 가드' },
+            { id: 113, name: 'Ninja Choke (닌자 초크)', category: 'Submission', description: '프론트 헤드락에서 자신의 다리를 팔 사이에 끼워 조이는 기습적인 초크입니다.', difficulty: 'Advanced', combination: '길로틴, 다스 초크' },
+            { id: 114, name: 'Mother\'s Milk (마더스 밀크)', category: 'Submission', description: '마운트에서 체중을 완전히 실어 가슴으로 상대의 호흡을 압박합니다.', difficulty: 'Beginner', combination: '에제키엘 초크, 암 트라이앵글' },
+            { id: 115, name: 'Texas Cloverleaf (텍사스 클로버리프)', category: 'Submission', description: '다리를 꼬아 고정시킨 상태에서 척추와 골반을 강하게 압박합니다.', difficulty: 'Intermediate', combination: '니바, 앵클 락' },
+
+            // Closed Guards (31-40)
+            { id: 22, name: 'Closed Guard (클로즈 가드)', category: 'Closed Guard', description: '가장 기초적인 잠금 가드입니다.', difficulty: 'Beginner', combination: '힙 범프 스윗, 크로스 칼라 초크, 암바' },
+            { id: 26, name: 'Rubber Guard (러버 가드)', category: 'Closed Guard', description: '다리를 머리 뒤로 넘겨 상대를 압박합니다.', difficulty: 'Advanced', combination: '고고플라타, 오모플라타, 미션 컨트롤' },
+            { id: 49, name: 'High Guard (하이 가드)', category: 'Closed Guard', description: '다리를 어깨 위로 올려 잠그는 공격형 가드입니다.', difficulty: 'Intermediate', combination: '트라이앵글 초크, 암바' },
+            { id: 50, name: 'Williams Guard (윌리엄스 가드)', category: 'Closed Guard', description: '한 팔을 내 다리와 팔로 묶어 컨트롤합니다.', difficulty: 'Advanced', combination: '오모플라타, 기무라, 암바' },
+            { id: 84, name: 'Dead Orchard (데드 오차드)', category: 'Closed Guard', description: '두 팔을 모두 다리 사이에 가두는 강력한 러버가드 변형입니다.', difficulty: 'Advanced', combination: '더블 암바, 트라이앵글' },
+
+            // Half Guards (41-55)
+            { id: 23, name: 'Half Guard (하프 가드)', category: 'Half Guard', description: '한 쪽 다리만 묶어 컨트롤하는 가드입니다.', difficulty: 'Beginner', combination: '딥 하프 전환, 존 웨인 스윕' },
+            { id: 51, name: 'Deep Half Guard (딥 하프 가드)', category: 'Half Guard', description: '상대 몸 아래로 깊이 파고들어 중심을 흔듭니다.', difficulty: 'Intermediate', combination: '웨이터 스윕, 펜듈럼 스윕, 백테이크' },
+            { id: 52, name: 'Z-Guard / Knee Shield (Z-가드)', category: 'Half Guard', description: '무릎으로 거리를 벌려 방어하는 하프 가드입니다.', difficulty: 'Intermediate', combination: '기무라 스윕, 트라이앵글, 리버스 하프' },
+            { id: 53, name: 'Lockdown (락다운)', category: 'Half Guard', description: '다리를 꼬아 상대 다리를 완전히 고정합니다.', difficulty: 'Intermediate', combination: '일렉트릭 체어 스윕, 휩업' },
+            { id: 54, name: 'Coyote Guard (코요테 가드)', category: 'Half Guard', description: '무릎을 비틀어 베이스를 빼앗는 공격적 하프입니다.', difficulty: 'Advanced', combination: '도그파이트, 싱글렉 테이크다운' },
+            { id: 72, name: 'Reverse Half Guard (리버스 하프 가드)', category: 'Half Guard', description: '상대 등 쪽을 바라보고 압박을 견디는 가드입니다.', difficulty: 'Advanced', combination: '기무라 트랩, 니바' },
+            { id: 85, name: 'Octopus Guard (옥토퍼스 가드)', category: 'Half Guard', description: '겨드랑이를 파고 상대 등을 감싸는 가드입니다.', difficulty: 'Advanced', combination: '백테이크, 힙 범프 스윕' },
+            { id: 102, name: 'Butterfly Half Guard (버터플라이 하프)', category: 'Half Guard', description: '하프 가드 상태에서 안쪽 다리에 훅을 겁니다.', difficulty: 'Intermediate', combination: '버터플라이 스윕, 엑스가드 전환' },
+
+            // Open Guards (56-75)
+            { id: 3, name: 'Spider Guard (스파이더 가드)', category: 'Open Guard', description: '소매를 잡고 발을 이두근에 대어 컨트롤합니다.', difficulty: 'Intermediate', combination: '트라이앵글 초크, 오모플라타' },
+            { id: 7, name: 'De La Riva Guard (데라히바 가드)', category: 'Open Guard', description: '바깥 다리에 훅을 걸어 측면을 통제합니다.', difficulty: 'Intermediate', combination: '베림보로, 엑스가드 전환' },
+            { id: 12, name: 'X-Guard (X-가드)', category: 'Open Guard', description: '다리 사이에 X자로 다리를 걸어 중심을 띄웁니다.', difficulty: 'Advanced', combination: '스탠드업 스윕, 백테이크' },
+            { id: 24, name: 'Butterfly Guard (버터플라이 가드)', category: 'Open Guard', description: '발등을 안쪽에 대고 띄워 올립니다.', difficulty: 'Intermediate', combination: '버터플라이 스윕, 길로틴 초크' },
+            { id: 25, name: 'Lasso Guard (라쏘 가드)', category: 'Open Guard', description: '팔을 내 다리로 휘감아 묶어버립니다.', difficulty: 'Intermediate', combination: '오모플라타, 스파이더 가드 전환' },
+            { id: 27, name: 'Single Leg X-Guard (싱글렉 X 가드)', category: 'Open Guard', description: '한 다리를 얽고 골반을 밀어내는 가드입니다.', difficulty: 'Intermediate', combination: '스트레이트 앵클 락, 힐 훅' },
+            { id: 45, name: 'Worm Guard (웜 가드)', category: 'Open Guard', description: '라펠을 정강이에 감아 상대를 묶습니다.', difficulty: 'Advanced', combination: '인버티드 스윕, 백테이크' },
+            { id: 46, name: '50/50 Guard (피프티 피프티 가드)', category: 'Open Guard', description: '서로 다리를 대칭적으로 꼬고 있는 가드입니다.', difficulty: 'Advanced', combination: '힐 훅, 앵클 락, 스윕 득점' },
+            { id: 55, name: 'Reverse De La Riva (리버스 데라히바)', category: 'Open Guard', description: '안쪽 다리에 발을 걸어 인버전 기술을 노립니다.', difficulty: 'Advanced', combination: '키스 오브 드래곤, 딥 하프 진입' },
+            { id: 56, name: 'Collar and Sleeve (칼라 앤 슬리브)', category: 'Open Guard', description: '깃과 소매를 잡고 골반을 밟아 통제합니다.', difficulty: 'Intermediate', combination: '트라이앵글 초크, 오모플라타' },
+            { id: 57, name: 'K-Guard (K-가드)', category: 'Open Guard', description: '무릎 바깥쪽을 통제해 하체나 백으로 진입합니다.', difficulty: 'Advanced', combination: '매트릭스 백테이크, 50/50 진입' },
+            { id: 73, name: 'Matrix Guard (매트릭스 가드)', category: 'Open Guard', description: '등 뒤로 다리를 감아 백을 잡는 기술입니다.', difficulty: 'Advanced', combination: '크루시픽스, 백 컨트롤' },
+            { id: 86, name: 'Ashi Garami (아시 가라미)', category: 'Open Guard', description: '하체 관절기를 위한 기본 다리 얽기 포지션입니다.', difficulty: 'Intermediate', combination: '앵클 락, 힐 훅' },
+            { id: 87, name: 'Inside Senkaku / Saddle (새들)', category: 'Open Guard', description: '두 다리를 삼각형으로 꼬아 상대 다리를 고립시킵니다.', difficulty: 'Advanced', combination: '내측 힐 훅, 크로스 바디 패스' },
+            { id: 88, name: 'Squid Guard (스퀴드 가드)', category: 'Open Guard', description: '반대쪽 라펠을 등 뒤로 돌려 잡아 컨트롤합니다.', difficulty: 'Advanced', combination: '라펠 스윕, 웜 가드 전환' },
+            { id: 103, name: 'Mantis Guard (맨티스 가드)', category: 'Open Guard', description: '바짓단을 잡고 팔꿈치를 바닥에 대어 사마귀처럼 방어합니다.', difficulty: 'Advanced', combination: '델라히바 전환, 스윕' },
+
+            // Passes (76-85)
+            { id: 5, name: 'Knee Slice Pass (니 슬라이스 패스)', category: 'Pass', description: '무릎을 미끄러뜨려 가드를 패스합니다.', difficulty: 'Intermediate', combination: '언더훅 확보, 리버스 하프 전환' },
+            { id: 28, name: 'Toreando Pass (토레안도 패스)', category: 'Pass', description: '깃을 잡고 좌우로 흔들어 패스합니다.', difficulty: 'Beginner', combination: '니 온 밸리, 레그 드래그 연계' },
+            { id: 29, name: 'Smash Pass (스매쉬 패스)', category: 'Pass', description: '다리를 짓눌러 압박하며 패스합니다.', difficulty: 'Intermediate', combination: '폴딩 패스, 마운트 차지' },
+            { id: 30, name: 'Over Under Pass (오버 언더 패스)', category: 'Pass', description: '한 팔은 위, 한 팔은 아래로 파고듭니다.', difficulty: 'Intermediate', combination: '더블 언더 패스, 니바 기습' },
+            { id: 31, name: 'Leg Drag (레그 드래그)', category: 'Pass', description: '다리를 골반 밖으로 끌어당겨 고정합니다.', difficulty: 'Advanced', combination: '백테이크, 크루시픽스' },
+            { id: 47, name: 'Body Lock Pass (바디 락 패스)', category: 'Pass', description: '허리를 끌어안고 다리를 묶어 패스합니다.', difficulty: 'Intermediate', combination: '마운트 진입, 트라이포드 압박' },
+            { id: 63, name: 'X-Pass (X-패스)', category: 'Pass', description: 'X자로 스텝을 밟아 빠르게 측면으로 패스합니다.', difficulty: 'Intermediate', combination: '토레안도 연속 사용' },
+            { id: 64, name: 'Folding Pass (폴딩 패스)', category: 'Pass', description: '다리를 안으로 접어버린 뒤 압박합니다.', difficulty: 'Advanced', combination: '스매쉬 패스, 마운트' },
+            { id: 74, name: 'Long Step Pass (롱 스텝 패스)', category: 'Pass', description: '다리를 뒤로 크게 빼며 미끄러지듯 패스합니다.', difficulty: 'Advanced', combination: '십자조르기 연계' },
+            { id: 89, name: 'Shin Slice Pass (신 슬라이스 패스)', category: 'Pass', description: '자신의 정강이를 상대 정강이 위에 대고 패스합니다.', difficulty: 'Intermediate', combination: '니 슬라이스, 레그 드래그' },
+            { id: 90, name: 'Stack Pass (스택 패스)', category: 'Pass', description: '상대 골반을 들어 올려 목 쪽으로 밀어 넣으며 패스합니다.', difficulty: 'Beginner', combination: '더블 언더, 프레셔 패스' },
+            { id: 91, name: 'Cradle Pass (크레이들 패스)', category: 'Pass', description: '상대 머리와 다리를 하나로 묶어 컨트롤하며 패스합니다.', difficulty: 'Advanced', combination: '기무라, 사이드 컨트롤' },
+            { id: 108, name: 'Float Pass (플로트 패스)', category: 'Pass', description: '상대 다리 위에서 균형을 잡으며 미끄러지듯 가드를 통과합니다.', difficulty: 'Advanced', combination: '레그 드래그, 니 슬라이스' },
+            { id: 118, name: 'Knee Over Pass (니 오버 패스)', category: 'Pass', description: '무릎을 상대 다리 위로 넘겨 압박하며 가드를 통과합니다.', difficulty: 'Intermediate', combination: '니 슬라이스, 레그 드래그' },
+            { id: 119, name: 'Weave Pass (위브 패스)', category: 'Pass', description: '상대의 다리 사이로 팔을 엮어 중심을 죽이며 패스합니다.', difficulty: 'Advanced', combination: '롱 스텝, 폴딩 패스' },
+
+            // Sweeps (86-95)
+            { id: 9, name: 'Berimbolo (베림보로)', category: 'Sweep', description: '구르기를 통해 백을 잡거나 스윕합니다.', difficulty: 'Advanced', combination: '백 컨트롤, 레그 드래그' },
+            { id: 11, name: 'Flower Sweep (플라워 스윕)', category: 'Sweep', description: '회전 반동을 이용한 클로즈가드 기본 스윕입니다.', difficulty: 'Beginner', combination: '마운트 후 암바 연계' },
+            { id: 32, name: 'Scissor Sweep (가위 스윕)', category: 'Sweep', description: '다리를 가위처럼 교차해 상대를 넘깁니다.', difficulty: 'Beginner', combination: '트라이앵글 초크 기습' },
+            { id: 33, name: 'Hip Bump Sweep (힙 범프 스윗)', category: 'Sweep', description: '골반을 튕겨 상대를 덮치며 넘깁니다.', difficulty: 'Beginner', combination: '기무라 그립 확보' },
+            { id: 34, name: 'Pendulum Sweep (펜듈럼 스윕)', category: 'Sweep', description: '다리의 시계추 반동을 이용합니다.', difficulty: 'Intermediate', combination: '암바 연계' },
+            { id: 35, name: 'Lumberjack Sweep (벌목꾼 스윕)', category: 'Sweep', description: '상대 발목을 낚아채 넘어뜨립니다.', difficulty: 'Intermediate', combination: '탑 점유 후 패스' },
+            { id: 65, name: 'Balloon Sweep (벌룬 스윕)', category: 'Sweep', description: '체중을 머리 위로 띄워 넘겨버립니다.', difficulty: 'Intermediate', combination: '마운트, 암바' },
+            { id: 66, name: 'John Wayne Sweep (존 웨인 스윗)', category: 'Sweep', description: '하프가드에서 기습적으로 튕겨 넘깁니다.', difficulty: 'Intermediate', combination: '탑 점유, 니 슬라이스' },
+            { id: 75, name: 'Kiss of the Dragon (키스 오브 드래곤)', category: 'Sweep', description: '인버전하여 백을 잡는 데라히바 스윕입니다.', difficulty: 'Advanced', combination: '백테이크, 50/50 힐훅' },
+            { id: 92, name: 'Sumi Gaeshi (스미가에시)', category: 'Sweep', description: '버터플라이 훅을 이용한 메치기형 스윕입니다.', difficulty: 'Intermediate', combination: '암 드래그, 엑스가드' },
+            { id: 93, name: 'Elevator Sweep (엘리베이터 스윗)', category: 'Sweep', description: '하프가드에서 다리를 띄워 중심을 넘깁니다.', difficulty: 'Intermediate', combination: '버터플라이 전환' },
+            { id: 94, name: 'Sit-up Sweep (싯업 스윕)', category: 'Sweep', description: '앉은 자세에서 다리를 잡고 넘어뜨립니다.', difficulty: 'Beginner', combination: '델라히바, 싱글렉' },
+            { id: 97, name: 'Tripod Sweep (트라이포드 스윕)', category: 'Sweep', description: '세 점을 통제하여 상대를 뒤로 넘어뜨립니다.', difficulty: 'Beginner', combination: '시클 스윕, 엑스가드' },
+            { id: 98, name: 'Sickle Sweep (시클 스윕)', category: 'Sweep', description: '낫처럼 다리를 걸어 상대를 넘어뜨립니다.', difficulty: 'Beginner', combination: '트라이포드 스윕' },
+            { id: 120, name: 'Old School Sweep (올드 스쿨 스윕)', category: 'Sweep', description: '하프가드에서 상대의 발목을 잡고 엉덩이를 빼내어 넘깁니다.', difficulty: 'Intermediate', combination: '플랜 B 스윕, 도그파이트' },
+
+            // Takedowns (96-105)
+            { id: 4, name: 'Double Leg Takedown (더블 렉)', category: 'Takedown', description: '양 다리를 안아 바닥에 메다꽂습니다.', difficulty: 'Beginner', combination: '사이드 컨트롤 점유' },
+            { id: 36, name: 'Single Leg Takedown (싱글 렉)', category: 'Takedown', description: '한 다리를 잡고 중심을 무너뜨립니다.', difficulty: 'Beginner', combination: '발목 받치기, 백테이크' },
+            { id: 37, name: 'Osoto Gari (밭다리 후리기)', category: 'Takedown', description: '바깥 다리를 후려쳐 넘기는 유도 기술입니다.', difficulty: 'Beginner', combination: '사이드 컨트롤' },
+            { id: 38, name: 'Tomoe Nage (배대뒤치기)', category: 'Takedown', description: '골반에 발을 대고 머리 위로 던집니다.', difficulty: 'Intermediate', combination: '암바, 마운트 안착' },
+            { id: 39, name: 'Collar Drag (칼라 드래그)', category: 'Takedown', description: '깃을 당겨 상대를 바닥으로 끌어내립니다.', difficulty: 'Intermediate', combination: '백테이크, 싱글렉' },
+            { id: 48, name: 'Ankle Pick (앵클 픽)', category: 'Takedown', description: '중심을 뺏고 발목을 낚아채 넘어뜨립니다.', difficulty: 'Intermediate', combination: '레그 드래그 점유' },
+            { id: 67, name: 'Uchi Mata (우치마타 / 허벅다리)', category: 'Takedown', description: '가랑이 사이를 올려차 메칩니다.', difficulty: 'Advanced', combination: '하프가드 탑 진입' },
+            { id: 68, name: 'Snap Down (스냅 다운)', category: 'Takedown', description: '깃을 강하게 아래로 끌어내립니다.', difficulty: 'Beginner', combination: '프론트 헤드락, 길로틴' },
+            { id: 76, name: 'Arm Drag (암 드래그)', category: 'Takedown', description: '팔목을 당겨 사각을 잡고 백을 노립니다.', difficulty: 'Beginner', combination: '백테이크, 더블렉' },
+            { id: 95, name: 'Kata Guruma (어깨로 메치기)', category: 'Takedown', description: '어깨에 메어 상대를 넘기는 기술입니다.', difficulty: 'Advanced', combination: '소방수 들어메기' },
+            { id: 96, name: 'Fireman\'s Carry (소방수 들어메기)', category: 'Takedown', description: '어깨에 싣고 측면으로 굴려 넘깁니다.', difficulty: 'Intermediate', combination: '싱글렉, 암 드래그' },
+            { id: 109, name: 'Ippon Seoi Nage (업어치기)', category: 'Takedown', description: '상대 팔을 어깨에 메고 앞으로 던지는 유도의 정석 기술입니다.', difficulty: 'Intermediate', combination: '코우치 가리(안뒤축후리기), 오소토 가리' },
+            { id: 110, name: 'Kani Basami (가위치기)', category: 'Takedown', description: '몸을 날려 다리로 상대 다리를 가위처럼 걸어 넘어뜨립니다.', difficulty: 'Advanced', combination: '힐 훅, 앵클 락' },
+            { id: 116, name: 'Harai Goshi (허리후리기)', category: 'Takedown', description: '허리를 튕기며 상대의 다리를 후려쳐 넘기는 강력한 메치기입니다.', difficulty: 'Advanced', combination: '오소토 가리, 우치마타' },
+            { id: 117, name: 'O-uchi Gari (안오금후리기)', category: 'Takedown', description: '상대의 안쪽 다리를 낚아채 무너뜨리는 기본 유도 메치기입니다.', difficulty: 'Beginner', combination: '코우치 가리, 더블 렉' },
+
+            // Escapes (106-115)
+            { id: 8, name: 'Upa Escape (우파 이스케이프)', category: 'Escape', description: '브릿지를 이용해 포지션을 역전시킵니다.', difficulty: 'Beginner', combination: '가드 패스 시작' },
+            { id: 40, name: 'Shrimp Escape (새우 빼기)', category: 'Escape', description: '엉덩이를 빼내어 가드를 리커버리합니다.', difficulty: 'Beginner', combination: '풀가드 리커버리' },
+            { id: 41, name: 'Elbow Escape (팔꿈치 이스케이프)', category: 'Escape', description: '팔꿈치로 무릎을 밀어 가드를 회복합니다.', difficulty: 'Intermediate', combination: '존 웨인 스윕' },
+            { id: 42, name: 'Granby Roll (그랜비 롤)', category: 'Escape', description: '구르기를 통해 가드를 방어합니다.', difficulty: 'Advanced', combination: '인버티드 가드' },
+            { id: 69, name: 'Hitchhiker Escape (히치하이커)', category: 'Escape', description: '암바 상황에서 회전하여 탈출합니다.', difficulty: 'Advanced', combination: '상위 포지션 획득' },
+            { id: 99, name: 'Turtle Escape (터틀 탈출)', category: 'Escape', description: '거북이 자세에서 빠져나와 가드를 회복합니다.', difficulty: 'Intermediate', combination: '싯아웃, 싱글렉' },
+            { id: 100, name: 'Front Headlock Escape (프론트 탈출)', category: 'Escape', description: '목이 잡혔을 때 팔 밑으로 빠져나옵니다.', difficulty: 'Intermediate', combination: '덕 언더, 싱글렉' },
+
+            // Positions
+            { id: 107, name: 'S-Mount (S-마운트)', category: 'Position', description: '마운트에서 다리를 S자로 만들어 상대를 강력하게 압박하고 암바를 준비합니다.', difficulty: 'Intermediate', combination: '암바, 보우 앤 애로우' },
+            { id: 111, name: 'Crucifix (크루시픽스)', category: 'Position', description: '상대의 한 팔을 다리로 고정하고 다른 팔을 컨트롤하여 공격하는 포지션입니다.', difficulty: 'Advanced', combination: '리어 네이키드 초크, 암바' },
+            { id: 121, name: 'The Truck (트럭)', category: 'Position', description: '백테이크와 하체 관절기 사이의 과도기적이고 강력한 컨트롤 포지션입니다.', difficulty: 'Advanced', combination: '카프 슬라이서, 트위스터, 백테이크' },
+            
+            // 추가된 기술들 (New Techniques)
+            { id: 122, name: 'Loop Choke (루프 초크)', category: 'Submission', description: '상대의 깃을 잡고 목을 한 바퀴 감아 조이는 기습적인 초크입니다.', difficulty: 'Intermediate', combination: '크로스 칼라 초크, 버터플라이 스윕' },
+            { id: 123, name: 'Clock Choke (클락 초크)', category: 'Submission', description: '터틀 포지션에 있는 상대의 목을 깃으로 감싸고 시계 바늘처럼 돌면서 조입니다.', difficulty: 'Intermediate', combination: '백테이크, 십자조르기' },
+            { id: 124, name: 'Tornado Guard (토네이도 가드)', category: 'Open Guard', description: '몸을 거꾸로 뒤집어 다리를 회전시키며 상대를 띄우는 화려한 인버티드 가드입니다.', difficulty: 'Advanced', combination: '토네이도 스윕, 트라이앵글 초크' },
+            { id: 125, name: 'Running Man Escape (러닝맨 탈출)', category: 'Escape', description: '달리는 자세를 취하며 사이드 압박에서 구조적으로 빠져나오는 방어법입니다.', difficulty: 'Advanced', combination: '가드 리커버리, 하프 가드 진입' },
+            { id: 126, name: 'Flying Armbar (플라잉 암바)', category: 'Submission', description: '서 있는 상태에서 뛰어올라 공중에서 상대의 팔을 꺾는 화려한 기술입니다.', difficulty: 'Advanced', combination: '가드 풀, 유도식 메치기 페인트' },
+            { id: 127, name: 'Imanari Roll (이마나리 롤)', category: 'Takedown', description: '서 있는 자세에서 상대의 다리로 구르며 진입하여 즉각적인 하체 관절기를 노립니다.', difficulty: 'Advanced', combination: '힐 훅, 아시 가라미, 니바' },
+            { id: 128, name: 'Ezekiel Choke No-Gi (노기 에제키엘 초크)', category: 'Submission', description: '도복이 없는 상태에서 자신의 주먹과 전완근을 이용해 목을 조르는 기술입니다.', difficulty: 'Advanced', combination: '마운트 컨트롤, 암 트라이앵글' },
+            { id: 129, name: 'Shotgun Armbar (샷건 암바)', category: 'Submission', description: '상대의 팔을 순간적으로 가슴에 품고 뒤로 눕혀 빠르고 강하게 꺾는 기습적인 암바입니다.', difficulty: 'Advanced', combination: '가드 패스 방어, 클로즈 가드' }
+        ];
+
+        const pointRules = [
+            { points: 4, action: 'Back Control (백 컨트롤)', description: '상대의 등 뒤에서 두 다리로 훅을 걸어 완전히 제압한 상태.' },
+            { points: 4, action: 'Mount (마운트)', description: '상대의 몸통 위에 올라타 무릎이 바닥에 닿은 상태.' },
+            { points: 3, action: 'Guard Pass (가드 패스)', description: '상대의 가드를 뚫고 사이드 컨트롤 등 상위 포지션을 점유한 상태.' },
+            { points: 2, action: 'Takedown (테이크다운)', description: '서 있는 상태에서 상대를 바닥으로 넘어뜨린 상태.' },
+            { points: 2, action: 'Sweep (스윕)', description: '가드 상황에서 상대와 포지션을 뒤바꿔 상위로 올라간 상태.' },
+            { points: 2, action: 'Knee on Belly (니온밸리)', description: '상대의 배 위에 무릎을 올리고 반대쪽 다리는 펴서 중심을 잡은 상태.' }
+        ];
+
+        function App() {
+            const [searchTerm, setSearchTerm] = useState('');
+            const [selectedCategory, setSelectedCategory] = useState('All');
+            const [showTips, setShowTips] = useState(false);
+
+            const bjjTips = [
+                { title: '포지션 비포 서브미션 (Position before Submission)', desc: '서브미션을 시도하기 전에 먼저 안정적인 포지션을 점유하고 상대를 통제하세요.' },
+                { title: '프레임 (Frames)', desc: '근육의 힘보다는 뼈의 구조(프레임)를 활용하여 상대의 무게를 지탱하고 방어하세요.' },
+                { title: '지렛대의 원리 (Leverage)', desc: '내 몸의 가장 강한 근육(코어, 다리)으로 상대의 가장 약한 관절을 공격하세요.' },
+                { title: '호흡과 릴랙스 (Breathing & Relaxation)', desc: '위급한 상황일수록 호흡을 가다듬고 불필요한 힘을 빼야 체력을 아끼고 이스케이프 기회를 볼 수 있습니다.' },
+                { title: '거리 조절 (Distance Management)', desc: '타격과 마찬가지로 주짓수에서도 내가 공격하기 좋고 상대는 공격하기 어려운 거리를 유지하는 것이 핵심입니다.' }
+            ];
+
+            const filteredTechniques = useMemo(() => {
+                return techniques.filter(t => {
+                    const nameMatch = t.name.toLowerCase().includes(searchTerm.toLowerCase());
+                    const catMatch = selectedCategory === 'All' || t.category === selectedCategory;
+                    return nameMatch && catMatch;
+                });
+            }, [searchTerm, selectedCategory]);
+
+            const categories = ['All', 'Position', 'Closed Guard', 'Half Guard', 'Open Guard', 'Pass', 'Submission', 'Takedown', 'Escape', 'Sweep'];
+
+            const downloadMarkdown = () => {
+                let mdContent = '# 주짓수 동아리 기술 보관소 (BJJ 100 Mastery)\n\n주짓수 동아리 회장님 전용 기술 집대성 파일입니다. 🤙\n\n---\n\n## 📚 기술 라이브러리 (Techniques)\n\n';
+                
+                const cats = ['Position', 'Submission', 'Closed Guard', 'Half Guard', 'Open Guard', 'Pass', 'Sweep', 'Takedown', 'Escape'];
+                
+                cats.forEach(cat => {
+                    const catTechs = techniques.filter(t => t.category === cat);
+                    if (catTechs.length > 0) {
+                        let icon = '🥋';
+                        if (cat.includes('Guard')) icon = '🛡️';
+                        else if (cat === 'Pass') icon = '🚀';
+                        else if (cat === 'Sweep') icon = '🔄';
+                        else if (cat === 'Takedown') icon = '🤼';
+                        else if (cat === 'Escape') icon = '🚪';
+
+                        mdContent += `### ${icon} ${cat}\n`;
+                        mdContent += '| 기술명 | 난이도 | 설명 | 추천 연계기 |\n| :--- | :--- | :--- | :--- |\n';
+                        catTechs.forEach(t => {
+                            mdContent += `| **${t.name}** | ${t.difficulty} | ${t.description} | ${t.combination || '-'} |\n`;
+                        });
+                        mdContent += '\n';
+                    }
+                });
+
+                mdContent += '---\n\n## 🏅 IBJJF 점수 체계\n\n';
+                mdContent += '| 점수 | 포지션/액션 | 설명 |\n| :---: | :--- | :--- |\n';
+                pointRules.forEach(rule => {
+                    mdContent += `| **${rule.points} PTS** | **${rule.action}** | ${rule.description} |\n`;
+                });
+
+                const blob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'bjj_100_techniques_master.md';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            };
+
+            return (
+                <div className="min-h-screen p-4 md:p-8 relative">
+                    <div className="absolute top-4 right-4 md:top-8 md:right-8 z-10">
+                        <button 
+                            onClick={() => setShowTips(true)}
+                            className="bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-black px-4 py-2 rounded-xl shadow-lg transition-transform hover:scale-105 flex items-center gap-2"
+                        >
+                            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z" /></svg>
+                            주짓수 꿀팁
+                        </button>
+                    </div>
+
+                    {showTips && (
+                        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={() => setShowTips(false)}>
+                            <div className="glass bg-slate-900/90 rounded-3xl p-6 md:p-8 max-w-2xl w-full border border-slate-700 shadow-2xl relative" onClick={e => e.stopPropagation()}>
+                                <button onClick={() => setShowTips(false)} className="absolute top-4 right-4 text-slate-400 hover:text-white">
+                                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                </button>
+                                <h2 className="text-3xl font-extrabold text-white mb-6 flex items-center gap-3">
+                                    <span className="text-yellow-500">💡</span> 주짓수 핵심 원리 & 꿀팁
+                                </h2>
+                                <div className="space-y-4 max-h-[60vh] overflow-y-auto custom-scrollbar pr-2">
+                                    {bjjTips.map((tip, idx) => (
+                                        <div key={idx} className="bg-slate-800/50 p-4 rounded-2xl border border-slate-700">
+                                            <h3 className="text-lg font-bold text-blue-400 mb-2">{tip.title}</h3>
+                                            <p className="text-slate-300 text-sm leading-relaxed">{tip.desc}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="mt-8 text-center">
+                                    <button onClick={() => setShowTips(false)} className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-8 rounded-xl transition-all">
+                                        닫기
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <header className="max-w-7xl mx-auto text-center mb-12">
+                        <h1 className="text-5xl md:text-7xl font-extrabold mb-4 gradient-text tracking-tighter">BJJ 100 MASTERY</h1>
+                        <p className="text-slate-400 text-lg">주짓수 동아리 회장님을 위한 100가지 기술 집대성 및 연계 가이드</p>
+                        
+                        <div className="mt-8 flex justify-center gap-4">
+                            <button 
+                                onClick={downloadMarkdown}
+                                className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-2xl text-sm font-bold transition-all shadow-xl shadow-blue-500/20"
+                            >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                </svg>
+                                100개 기술 마크다운(.md) 추출
+                            </button>
+                        </div>
+                        
+                        <div className="mt-10 flex flex-col items-center gap-4">
+                            <div className="relative w-full max-w-2xl">
+                                <span className="absolute inset-y-0 left-0 pl-4 flex items-center">
+                                    <svg className="h-5 w-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                    </svg>
+                                </span>
+                                <input 
+                                    type="text" 
+                                    placeholder="기술이나 연계기를 검색하세요... (예: 힐훅, 웜가드, 스윗)" 
+                                    className="w-full p-5 pl-12 rounded-3xl bg-slate-800 border border-slate-700 focus:border-blue-500 outline-none transition-all text-white shadow-2xl"
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                            </div>
+                            <div className="flex flex-wrap justify-center gap-2 mt-4 max-w-4xl">
+                                {categories.map(cat => (
+                                    <button 
+                                        key={cat}
+                                        onClick={() => setSelectedCategory(cat)}
+                                        className={`px-5 py-2.5 rounded-2xl text-sm font-bold transition-all ${
+                                            selectedCategory === cat ? 'bg-blue-600 text-white shadow-lg' : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
+                                        }`}
+                                    >
+                                        {cat}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </header>
+
+                    <main className="max-w-7xl mx-auto space-y-16">
+                        <section>
+                            <div className="flex justify-between items-end mb-8">
+                                <h2 className="text-3xl font-bold flex items-center gap-3 text-white">
+                                    <span className="w-2 h-10 bg-blue-600 rounded-full"></span>
+                                    기술 집대성 라이브러리 <span className="text-blue-500 text-lg">({filteredTechniques.length}개)</span>
+                                </h2>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                                {filteredTechniques.map(tech => (
+                                    <div key={tech.id} className="glass p-6 rounded-3xl hover:-translate-y-2 transition-all duration-300 group flex flex-col h-full relative overflow-hidden">
+                                        <div className="flex justify-between items-start mb-4">
+                                            <span className="text-[10px] font-bold text-blue-500 uppercase tracking-widest bg-blue-500/10 px-2 py-1 rounded-md">{tech.category}</span>
+                                            <span className={`text-[10px] px-2 py-1 rounded-md font-black uppercase ${
+                                                tech.difficulty === 'Beginner' ? 'bg-green-500/20 text-green-500' :
+                                                tech.difficulty === 'Intermediate' ? 'bg-blue-500/20 text-blue-500' : 'bg-red-500/20 text-red-500'
+                                            }`}>
+                                                {tech.difficulty}
+                                            </span>
+                                        </div>
+                                        <h3 className="text-xl font-extrabold mb-3 group-hover:text-blue-400 transition-colors">{tech.name}</h3>
+                                        <p className="text-slate-400 text-sm leading-relaxed mb-6">{tech.description}</p>
+                                        
+                                        {tech.combination && (
+                                            <div className="mb-6 p-4 bg-slate-900/50 rounded-2xl border border-slate-700/30 flex-grow">
+                                                <div className="flex items-center gap-2 mb-2">
+                                                    <div className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-pulse"></div>
+                                                    <span className="text-[11px] font-bold text-blue-400 uppercase tracking-wide">추천 연계기</span>
+                                                </div>
+                                                <span className="text-slate-300 text-sm font-semibold">{tech.combination}</span>
+                                            </div>
+                                        )}
+                                        
+                                        <div className="mt-auto pt-4 border-t border-slate-700/50">
+                                            <a 
+                                                href={`https://www.youtube.com/results?search_query=${encodeURIComponent(tech.name.split(' (')[0] + ' BJJ tutorial')}`} 
+                                                target="_blank" 
+                                                rel="noopener noreferrer"
+                                                className="flex items-center justify-center gap-2 w-full bg-red-600/10 hover:bg-red-600 text-red-500 hover:text-white px-4 py-3 rounded-2xl text-xs font-black transition-all border border-red-600/20 shadow-sm"
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                                    <path d="M21.582,6.186c-0.23-0.86-0.908-1.538-1.768-1.768C18.254,4,12,4,12,4s-6.254,0-7.814,0.418 c-0.86,0.23-1.538,0.908-1.768,1.768C2,7.746,2,12,2,12s0,4.254,0.418,5.814c0.23,0.86,0.908,1.538,1.768,1.768 C5.746,20,12,20,12,20s6.254,0,7.814-0.418c0.86-0.23,1.538-0.908,1.768-1.768C22,16.254,22,12,22,12S22,7.746,21.582,6.186z M10,15.464V8.536L16,12L10,15.464z" />
+                                                </svg>
+                                                YOUTUBE 강의
+                                            </a>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                            {filteredTechniques.length === 0 && (
+                                <div className="text-center py-20 glass rounded-3xl">
+                                    <p className="text-slate-500 text-xl font-bold italic">검색 결과가 없습니다. 다른 키워드를 입력해보세요!</p>
+                                </div>
+                            )}
+                        </section>
+
+                        <section className="pb-24">
+                            <h2 className="text-3xl font-bold mb-8 flex items-center gap-3 text-white">
+                                <span className="w-2 h-10 bg-yellow-500 rounded-full"></span>
+                                IBJJF Scoring Guide
+                            </h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {pointRules.map((rule, idx) => (
+                                    <div key={idx} className="flex items-center gap-6 glass p-6 rounded-3xl border-l-8 border-l-yellow-500 hover:scale-[1.02] transition-all cursor-default">
+                                        <div className="bg-yellow-500 text-slate-900 font-black text-3xl w-20 h-20 flex items-center justify-center rounded-2xl shadow-lg shadow-yellow-500/20">
+                                            {rule.points}
+                                        </div>
+                                        <div>
+                                            <h4 className="font-extrabold text-xl text-white">{rule.action}</h4>
+                                            <p className="text-slate-400 text-sm mt-2 font-medium">{rule.description}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+                    </main>
+
+                    <footer className="text-center text-slate-500 text-sm py-16 border-t border-slate-800">
+                        <div className="flex justify-center gap-4 mb-6 opacity-30">
+                            <span className="px-4 py-1 border border-slate-500 rounded-full">GI</span>
+                            <span className="px-4 py-1 border border-slate-500 rounded-full">NO-GI</span>
+                            <span className="px-4 py-1 border border-slate-500 rounded-full">SELF DEFENSE</span>
+                        </div>
+                        <p className="font-black text-slate-600 tracking-widest uppercase mb-2">BJJ 100 Technical Collective</p>
+                        <p>&copy; 2026 주짓수 동아리 회장 전용 마스터 가이드. OSS! 🤙</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
